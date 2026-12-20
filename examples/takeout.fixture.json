@@ -1,0 +1,78 @@
+{
+  "data_source": "fixture",
+  "now": 1796710200,
+  "request": {
+    "branch": "演示盖饭店（示例路店）",
+    "address_alias": "家",
+    "items": [
+      {"dish": "鸡腿饭", "variant": "不辣", "quantity": 1},
+      {"dish": "鸡腿饭", "variant": "微辣", "quantity": 1}
+    ],
+    "utensils": false,
+    "budget_fen": 6000,
+    "latest_arrival_at": 1796713800
+  },
+  "checks": {
+    "meituan": {"state": "searched", "detail": "模拟：读到同门店的费用与配送时间"},
+    "taobao_flash": {"state": "searched", "detail": "模拟：读到同门店的费用与配送时间"}
+  },
+  "quotes": [
+    {
+      "observation_id": "demo-meituan-cart",
+      "channel": "fixture",
+      "platform": "meituan",
+      "page": "cart",
+      "branch": "演示盖饭店（示例路店）",
+      "merchant_id": "demo-mt-shop",
+      "address_alias": "家",
+      "items": [
+        {"dish": "鸡腿饭", "variant": "不辣", "quantity": 1, "sku": "demo-mt-no-spice"},
+        {"dish": "鸡腿饭", "variant": "微辣", "quantity": 1, "sku": "demo-mt-mild"}
+      ],
+      "utensils": false,
+      "fulfillment": "delivery",
+      "deliverable": true,
+      "in_stock": true,
+      "minimum_met": true,
+      "subtotal_fen": 4280,
+      "packing_fen": 200,
+      "delivery_fen": 300,
+      "other_fees_fen": 0,
+      "discounts": [
+        {"name": "模拟店铺满减", "state": "applied", "amount_fen": 600},
+        {"name": "模拟新客券，资格待确认", "state": "conditional", "amount_fen": 800}
+      ],
+      "total_fen": 4180,
+      "eta_earliest": 1796712000,
+      "eta_latest": 1796712600,
+      "observed_at": 1796710185
+    },
+    {
+      "observation_id": "demo-flash-cart",
+      "channel": "fixture",
+      "platform": "taobao_flash",
+      "page": "cart",
+      "branch": "演示盖饭店（示例路店）",
+      "merchant_id": "demo-flash-shop",
+      "address_alias": "家",
+      "items": [
+        {"dish": "鸡腿饭", "variant": "不辣", "quantity": 1, "sku": "demo-flash-no-spice"},
+        {"dish": "鸡腿饭", "variant": "微辣", "quantity": 1, "sku": "demo-flash-mild"}
+      ],
+      "utensils": false,
+      "fulfillment": "delivery",
+      "deliverable": true,
+      "in_stock": true,
+      "minimum_met": true,
+      "subtotal_fen": 4280,
+      "packing_fen": 200,
+      "delivery_fen": 400,
+      "other_fees_fen": 0,
+      "discounts": [{"name": "模拟平台券", "state": "applied", "amount_fen": 1000}],
+      "total_fen": 3880,
+      "eta_earliest": 1796712600,
+      "eta_latest": 1796713200,
+      "observed_at": 1796710195
+    }
+  ]
+}

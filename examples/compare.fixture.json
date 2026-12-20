@@ -1,0 +1,67 @@
+{
+  "data_source": "fixture",
+  "now": 1796620000,
+  "request": {
+    "model": "示例 A100",
+    "variant": "黑色 256GB",
+    "quantity": 1,
+    "address_alias": "家",
+    "budget_fen": 250000
+  },
+  "checks": {
+    "taobao": {"state": "searched", "detail": "演示：有同规格报价"},
+    "jd": {"state": "searched", "detail": "演示：只有商品页展示价"},
+    "pdd": {"state": "blocked", "detail": "演示：移动端优惠未能在网页核验"}
+  },
+  "offers": [
+    {
+      "id": "demo-tb",
+      "platform": "taobao",
+      "store": "演示甲店",
+      "sku": "demo-tb-black-256",
+      "model": "示例 A100",
+      "variant": "黑色 256GB",
+      "condition": "全新",
+      "quantity": 1,
+      "address_alias": "家",
+      "in_stock": true,
+      "deliverable": true,
+      "stage": "cart",
+      "url": "https://item.taobao.com/",
+      "evidence_url": "https://cart.taobao.com/",
+      "evidence": "模拟：按指定规格和地址显示总价 2199 元",
+      "observed_at": 1796619980,
+      "subtotal_fen": 229900,
+      "shipping_fen": 0,
+      "fees_fen": 0,
+      "total_fen": 219900,
+      "promotions": [
+        {"name": "店铺直减", "state": "applied", "amount_fen": 10000, "evidence": "模拟：明细显示已减 100 元"},
+        {"name": "新客券", "state": "conditional", "amount_fen": 5000, "evidence": "模拟：未确认新客资格"}
+      ]
+    },
+    {
+      "id": "demo-jd",
+      "platform": "jd",
+      "store": "演示乙店",
+      "sku": "demo-jd-black-256",
+      "model": "示例 A100",
+      "variant": "黑色 256GB",
+      "condition": "全新",
+      "quantity": 1,
+      "address_alias": null,
+      "in_stock": null,
+      "deliverable": null,
+      "stage": "item",
+      "url": "https://item.jd.com/",
+      "evidence_url": "https://item.jd.com/",
+      "evidence": "模拟：商品页标价 2099 元，运费与配送资格未知",
+      "observed_at": 1796619985,
+      "subtotal_fen": 209900,
+      "shipping_fen": null,
+      "fees_fen": null,
+      "total_fen": null,
+      "promotions": []
+    }
+  ]
+}

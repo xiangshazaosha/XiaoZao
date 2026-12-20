@@ -1,0 +1,44 @@
+{
+  "data_source": "fixture",
+  "now": 1796620000,
+  "request": {"model": "演示机 A100", "variant": "黑色 256GB", "address_alias": "家"},
+  "leads": [
+    {
+      "platform": "jd", "sku": "demo-01", "entry": "品类页+店券", "price_fen": 211900,
+      "date": "2026-12-07", "same_item": true, "terms": "模拟：需核对券资格",
+      "source": "https://news.example/1"
+    },
+    {
+      "platform": "jd", "sku": "demo-01", "entry": "品类页+店券", "price_fen": 211900,
+      "date": "2026-12-07", "same_item": true, "terms": "模拟：相同活动的转载",
+      "source": "https://repost.example/2"
+    },
+    {
+      "platform": "taobao", "sku": "demo-02", "entry": "百亿补贴", "price_fen": 219900,
+      "date": "2026-12-06", "until": "2026-12-08", "same_item": true, "terms": "模拟：活动入口价",
+      "source": "https://news.example/3"
+    },
+    {
+      "platform": "taobao", "sku": "demo-02", "entry": "双11", "price_fen": 189900,
+      "date": "2026-11-10", "history": true, "same_item": true, "comparable": true,
+      "terms": "模拟：同规格、同配送，公开满减", "source": "https://news.example/4"
+    },
+    {
+      "platform": "pdd", "sku": "demo-03", "entry": "新客活动", "price_fen": 169900,
+      "date": "2026-11-11", "history": true, "same_item": true,
+      "terms": "模拟：新客专享，不可直接比较", "source": "https://news.example/5"
+    }
+  ],
+  "offers": [
+    {
+      "id": "preview-03", "platform": "pdd", "store": "模拟店", "sku": "demo-03",
+      "model": "演示机 A100", "variant": "黑色 256GB", "condition": "全新", "quantity": 1,
+      "address_alias": "家", "in_stock": true, "deliverable": true,
+      "stage": "checkout_preview", "url": "https://mobile.yangkeduo.com/goods.html",
+      "evidence_url": "https://mobile.yangkeduo.com/order_checkout.html",
+      "evidence": "模拟：订单预览应付 2099 元", "observed_at": 1796619990,
+      "subtotal_fen": 219900, "shipping_fen": 0, "fees_fen": 0, "total_fen": 209900,
+      "promotions": [{"name": "店券", "state": "applied", "amount_fen": 10000, "evidence": "模拟：已抵扣"}]
+    }
+  ]
+}

@@ -1,7 +1,52 @@
-﻿param([switch]$Restart, [switch]$WithoutShopping, [string]$CodexExe)
+﻿param(
+    [switch]$Status,
+    [switch]$Restart,
+    [switch]$WithoutShopping,
+    [switch]$NoWakeAfterReply,
+    [switch]$NoMute,
+    [ValidateRange(15,300)][int]$DialogSeconds = 45,
+    [string]$CodexExe
+)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $py = Join-Path $root '.venv-xiao\Scripts\python.exe'
+$state = Join-Path $root '.xiao-local'
+$pidFile = Join-Path $state 'voice-listener.pid'
+$out = Join-Path $state 'voice-listener.out'
+$err = Join-Path $state 'voice-listener.err'
+
+$old = $null
+if (Test-Path -LiteralPath $pidFile) {
+    $oldPid = [int](Get-Content -LiteralPath $pidFile -TotalCount 1)
+    if ($oldPid -gt 0 -and (Get-Process -Id $oldPid -ErrorAction SilentlyContinue)) {
+        $old = Get-CimInstance Win32_Process -Filter "ProcessId=$oldPid"
+    }
+    if ($old) {
+        if ($old.Name -ne 'python.exe' -or $old.CommandLine -notmatch ' -m xiao_bridge listen --hardware LX06 --did ') {
+            if ($Status) {
+                Write-Output 'VoiceListener=False; Marker=stale_or_unverified'
+                exit 0
+            }
+            throw '监听进程标记与实际进程不符，未停止任何进程。'
+        }
+    }
+}
+if ($Status) {
+    if (!$old) {
+        Write-Output 'VoiceListener=False; Source=start-voice.ps1'
+    } else {
+        $window = if ($old.CommandLine -match '--dialog-seconds\s+(\d+)') { $Matches[1] } else { 'unknown' }
+        $wake = $old.CommandLine -match '--wake-after-reply'
+        $mute = $old.CommandLine -notmatch '--no-mute'
+        Write-Output "VoiceListener=True; DialogSeconds=$window; WakeAfterReply=$wake; PauseNative=$mute"
+    }
+    exit 0
+}
+if ($old -and !$Restart) {
+    Write-Output 'VoiceListener=True; AlreadyRunning=True; OptionsUnchanged=True'
+    exit 0
+}
+
 $exe = $CodexExe
 if (!$exe) {
     $app = Get-AppxPackage OpenAI.Codex | Select-Object -First 1
@@ -9,27 +54,8 @@ if (!$exe) {
     $exe = Join-Path $app.InstallLocation 'app\resources\codex.exe'
 }
 $exe = (Resolve-Path -LiteralPath $exe).Path
-$state = Join-Path $root '.xiao-local'
 New-Item -ItemType Directory -Path $state -Force | Out-Null
-$pidFile = Join-Path $state 'voice-listener.pid'
-$out = Join-Path $state 'voice-listener.out'
-$err = Join-Path $state 'voice-listener.err'
 Set-Location -LiteralPath $root
-
-$old = $null
-if (Test-Path -LiteralPath $pidFile) {
-    $oldPid = [int](Get-Content -LiteralPath $pidFile -TotalCount 1)
-    $old = Get-CimInstance Win32_Process -Filter "ProcessId=$oldPid"
-    if ($old) {
-        if ($old.Name -ne 'python.exe' -or $old.CommandLine -notmatch ' -m xiao_bridge listen --hardware LX06 --did ') {
-            throw '监听进程标记与实际进程不符，未停止任何进程。'
-        }
-        if ($old.CommandLine -match '--private-dialog' -and -not $Restart) {
-            Write-Output 'VoiceListener=True; Mode=private; AlreadyRunning=True'
-            exit 0
-        }
-    }
-}
 if ($old) {
     $busy = & $py -c "import sqlite3,time; c=sqlite3.connect('file:.xiao-local/voice-jobs.sqlite3?mode=ro',uri=True); print(c.execute('select count(*) from voice_jobs where expires>?',(time.time(),)).fetchone()[0] + c.execute('select count(*) from voice_tool_lease where until>?',(time.time(),)).fetchone()[0])"
     if ($LASTEXITCODE -ne 0 -or $busy -ne '0') { throw '正在对话或购物，暂不替换监听。' }
@@ -54,16 +80,17 @@ if ($old) {
     Stop-Process -Id $oldPid -ErrorAction SilentlyContinue
 }
 $listenerArgs = @('-E','-m','xiao_bridge','listen','--hardware','LX06','--did',[string]$devices[0].did,
-    '--dialog-seconds','45','--codex-exe',('"' + $exe + '"'),'--private-dialog',
-    '--wake-after-reply',
+    '--dialog-seconds',[string]$DialogSeconds,'--codex-exe',('"' + $exe + '"'),'--private-dialog',
     '--disable-mcp','chatcut_desktop','--disable-mcp','codex-claude-agent','--disable-mcp','node_repl')
+if (!$NoWakeAfterReply) { $listenerArgs += '--wake-after-reply' }
+if ($NoMute) { $listenerArgs += '--no-mute' }
 if (!$WithoutShopping) { $listenerArgs += @('--shopping-tools','--auto-shop') }
 $p = Start-Process -FilePath $py -WorkingDirectory $root -ArgumentList $listenerArgs -WindowStyle Hidden `
     -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
 Set-Content -LiteralPath $pidFile -Value $p.Id -Encoding ascii
 for ($i=0; $i -lt 100; $i++) {
-    if (Select-String -LiteralPath $out -Encoding utf8 -Pattern '^正在监听.*45秒' -Quiet) {
-        Write-Output 'VoiceListener=True; Mode=private; DesktopWriter=not_used'
+    if (Select-String -LiteralPath $out -Encoding utf8 -Pattern "^正在监听.*；$($DialogSeconds)秒" -Quiet) {
+        Write-Output "VoiceListener=True; Mode=private; DialogSeconds=$DialogSeconds; DesktopWriter=not_used"
         exit 0
     }
     if ($p.HasExited) { throw '后台监听未就绪，请检查 voice-listener.err。' }

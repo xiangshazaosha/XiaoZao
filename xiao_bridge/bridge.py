@@ -11,7 +11,7 @@ from shopping.compare import InputError, compare
 LOG = logging.getLogger(__name__)
 MAX_BODY = 1_048_576
 PREFIX = re.compile(r"^(?:小爱同学[，,、：:\s]*)?生活助[手理][，,、：:\s]*购物[，,、：:\s]*")
-WAKE_PREFIX = re.compile(r"^小爱同学[，,、：:\s]*")
+WAKE_PREFIX = re.compile(r"^小爱同学[，,、：:。.!！?？\s]*")
 LINK_PROBE = "生活助手购物已连接。这次没有查询商品。"
 ORDER = re.compile(r"下单|付款|代付|直接支付|支付订单|加购|(?:加入|放进|加到)购物车|提交订单|"
                    r"确认购买|直接买|立即购买|买下来|代购|领券|拍下")

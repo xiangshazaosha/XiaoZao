@@ -142,16 +142,36 @@ class DialogueTest(unittest.TestCase):
 
     def test_explicit_entry_and_question_can_share_one_utterance(self):
         for sentence, expected in (
+            ("小爱同学。打开小灶，帮我查一下这台相机。", "帮我查一下这台相机。"),
+            ("打开小造帮我查 A100 的价格", "帮我查 A100 的价格"),
             ("小爱同学，进入生活助手，请帮我比价。", "请帮我比价。"),
             ("进入生活助手模式帮我查A100多少钱", "帮我查A100多少钱"),
         ):
             self.assertTrue(self.voice.accepts(sentence))
             self.assertEqual(self.voice.receive(sentence), "小爱乐意为您效劳。")
-            self.assertEqual(self.voice.pop_exchange().text, expected)
+            turn = self.voice.pop_exchange()
+            self.assertEqual((turn.text, turn.original_transcript), (expected, sentence))
             self.voice.receive("退出生活助手")
-        for sentence in ("我想进入生活助手，请教我", "进入生活助手的方式有哪些"):
+        for sentence in ("我想进入生活助手，请教我", "进入生活助手的方式有哪些", "小灶",
+                         "打开小灶的方式", "怎样打开小造", "不要打开小灶，帮我查价"):
             self.assertFalse(self.voice.accepts(sentence))
             self.assertIsNone(self.voice.receive(sentence))
+
+    def test_open_xiaozao_once_and_renew_only_on_valid_input(self):
+        for name in ("小灶", "小造"):
+            self.assertEqual(self.voice.receive(f"小爱同学，打开{name}。"), "小爱乐意为您效劳。")
+            self.assertIsNone(self.voice.pop_exchange())
+            for question in ("18 加 7", "再加 5 呢？"):
+                self.now += 44
+                self.assertEqual(self.voice.receive(question), "")
+                self.assertEqual(self.voice.pop_exchange().text, question)
+            self.now += 20
+            self.assertIsNone(self.voice.receive("  "))
+            self.now += 25
+            self.assertFalse(self.voice.accepts("已经超时"))
+            self.voice.receive("打开小灶")
+            self.assertIn("切回小爱", self.voice.receive(f"退出{name}"))
+            self.assertFalse(self.voice.accepts("下一句属于原生小爱"))
 
     def test_entry_follow_up_exit_and_inactivity(self):
         self.assertEqual("小爱乐意为您效劳。", self.voice.receive("小爱同学，进入生活助手。"))

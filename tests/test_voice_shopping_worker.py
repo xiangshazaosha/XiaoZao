@@ -41,7 +41,7 @@ class ShoppingWorkerTest(unittest.TestCase):
             outcome = request(self.jobs, "大疆 Osmo Action 6", now=self.wall, _purchase=True)
             self.assertEqual(outcome["intent"], "purchase")
             self.assertEqual(outcome["message"], "大疆 Osmo Action 6 标准套装已提交比价，我会找券和凑单优惠。")
-            self.assertEqual(self.voice.take_reply(), outcome["message"])
+            self.assertEqual(self.voice.take_playback(), (outcome["message"], False))
             self.assertIsNone(self.voice.take_reply())
         self.voice.receive_answer(turn, "已交给购物助手排队。")
         ident, item = self.jobs.claim_web(self.wall)
@@ -100,7 +100,7 @@ class ShoppingWorkerTest(unittest.TestCase):
 
     def test_claim_once_and_send_start_and_result_without_blocking_conversation(self):
         job_id = self.queue()
-        self.assertEqual(self.voice.take_reply(), SHOP_QUEUED)  # queueing is not work
+        self.assertEqual(self.voice.take_playback(), (SHOP_QUEUED, False))  # no wake on progress
         test = self
 
         class Browser:
@@ -118,7 +118,7 @@ class ShoppingWorkerTest(unittest.TestCase):
                 turn = test.voice.pop_exchange()
                 test.assertEqual("talk", turn.kind)
                 test.voice.receive_answer(turn, "一个简短的笑话。")
-                test.assertEqual("一个简短的笑话。", test.voice.take_reply())
+                test.assertEqual(("一个简短的笑话。", True), test.voice.take_playback())
                 return "https://search.jd.com/Search", [
                     {"id": "123456", "domain": "item.jd.com", "price": "¥ 2548 . 3",
                      "store": "示例店", "label": "国补领后价", "title": "大疆 Action 6 运动相机 标准版"},
@@ -139,7 +139,7 @@ class ShoppingWorkerTest(unittest.TestCase):
         self.assertIn("淘宝天猫、拼多多未能完成核验", event.receipt)
         self.assertNotIn("99元", event.receipt)
         self.voice.receive_answer(event, "测试模型幻觉：一块钱")
-        self.assertEqual(event.receipt, self.voice.take_reply())
+        self.assertEqual((event.receipt, False), self.voice.take_playback())  # idle expiry
         self.assertFalse(self.jobs.start_web(job_id, self.wall))
 
     def test_reference_receipt_never_replaces_a_verified_checkout(self):

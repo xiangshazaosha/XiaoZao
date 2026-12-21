@@ -13,7 +13,7 @@ from .bridge import PLATFORM_NAME, SHOP_QUOTE_QUEUED, WAKE_PREFIX, VoiceBridge, 
 from shopping.unpaid_order import UnpaidOrders
 
 
-OPEN = {"进入生活助手", "进入生活助理", "进入生活助手模式", "开启生活助手", "打开生活助手模式"}
+OPEN = {"打开小灶", "打开小造", "进入生活助手", "进入生活助理", "进入生活助手模式", "开启生活助手", "打开生活助手模式"}
 OPEN_REPLY = "小爱乐意为您效劳。"
 SHOP_STARTED = "购物助手已经开始比价，查到会告诉你。"
 SHOP_PURCHASE_STARTED = "我正在比价、找券，整单更便宜才凑单。"
@@ -21,12 +21,12 @@ SHOP_COUPON = "正在核对优惠，还没确认结算价。"
 SHOP_CHECKOUT = "正在核对结算金额，还没有下单。"
 SHOP_QUEUED = SHOP_QUOTE_QUEUED
 SHOP_NOT_QUEUED = "这次没能交给购物比价，请稍后再试。"
-EXIT = {"退出生活助手", "退出生活助理", "退出生活助手模式", "结束生活助手", "退出"}
+EXIT = {"退出小灶", "退出小造", "退出生活助手", "退出生活助理", "退出生活助手模式", "结束生活助手", "退出"}
 STOP_PURCHASE = {"不买了", "不要下单", "取消本次购买"}
 MAX_REPLY_DELAY = 60
 OPEN_WITH_QUESTION = re.compile(
     rf"^(?:{'|'.join(map(re.escape, sorted(OPEN, key=lambda x: (-len(x), x))))})"
-    r"(?:[\s，,、：:。；;]+|(?=请|帮我|给我))(?P<question>.+)$"
+    r"(?:[\s，,、：:。.!！；;]+|(?=请|帮我|给我))(?P<question>.+)$"
 )
 PURCHASE_OPENING = re.compile(r"^(?:请)?(?:帮我|给我|替我|我要)(?:直接)?(?:购买|买)")
 PURCHASE_SIGNAL = re.compile(r"(?:买|下单|拍下|订购|采购|提交订单)")
@@ -155,7 +155,7 @@ class DialogueVoice:
             busy = "电脑正忙，请稍后再试。"
             if question is None:
                 return busy
-            self.spoken.append((event.session, self.deadline, busy))
+            self.spoken.append((event.session, self.deadline, busy, False))
         return OPEN_REPLY if question is not None else ""
 
     def may_submit(self, event):
@@ -191,7 +191,7 @@ class DialogueVoice:
                 if purchase and self.shop.jobs.allows_purchase(job_id, self.shop.clock()):
                     self.purchase_job = job_id
                 self.spoken.append((event.session, self.clock() + MAX_REPLY_DELAY,
-                                    handoff_message(status.get("request"), purchase)))
+                                    handoff_message(status.get("request"), purchase), False))
 
     @contextmanager
     def model_tools(self, event):
@@ -240,9 +240,13 @@ class DialogueVoice:
             # A shopping receipt comes directly from the quote verifier. Do
             # not let model paraphrasing change a price in the spoken result.
             answer = event.receipt if event.kind == "shop_result" else reply
-            self.spoken.append((event.session, cutoff, answer or "电脑会话暂未返回适合播报的回复。"))
+            self.spoken.append((event.session, cutoff, answer or "电脑会话暂未返回适合播报的回复。", True))
 
     def take_reply(self):
+        return self.take_playback()[0]
+
+    def take_playback(self) -> tuple[str | None, bool]:
+        """Return speech and whether it invites a follow-up, not a progress ping."""
         if self.auto_shop and self.active_lease:
             self._record_handoff(self.shop.jobs.voice_tool_job(self.active_lease), self.active_event)
         job = self.shop.active
@@ -281,23 +285,23 @@ class DialogueVoice:
                 self.last_shop = context
             self.exchanges.appendleft(Exchange("shop_result", session, query, reply, cutoff, context))
         while self.spoken:
-            session, cutoff, text = self.spoken.popleft()
+            session, cutoff, text, follow_up = self.spoken.popleft()
             if session == self.session and self.clock() < cutoff:
-                return text
+                return text, follow_up and self.is_active()
         # A shopping operation can take longer than the microphone window.
         # Natural idle expiry stops new input, not updates for this accepted task.
         # Explicit exit or a new voice session still suppresses its announcements.
         if self.auto_shop and self.shop.active and self.inflight_shop and self.inflight_shop[0] == self.session:
             progress = self.shop.jobs.take_web_progress(self.shop.active, self.shop.clock())
             if progress == "search":
-                return SHOP_PURCHASE_STARTED if status and status.get("purchase_authorized") else SHOP_STARTED
+                return (SHOP_PURCHASE_STARTED if status and status.get("purchase_authorized") else SHOP_STARTED), False
             if progress == "coupon":
-                return SHOP_COUPON
+                return SHOP_COUPON, False
             if progress == "checkout":
-                return SHOP_CHECKOUT
+                return SHOP_CHECKOUT, False
         if not self.is_active():
             self._revoke_tools()
-        return None
+        return None, False
 
     def close(self):
         self._leave()

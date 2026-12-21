@@ -85,7 +85,7 @@ async def live(config_args, *, command, wait_seconds, db, dialog_seconds=None, c
                 if dialog_seconds is None:
                     print("正在监听「小爱同学，生活助手购物，……」；按 Ctrl+C 停止。", flush=True)
                 else:
-                    print(f"正在监听「进入生活助手」；{dialog_seconds}秒没收到识别文字或说「退出生活助手」切回小爱。"
+                    print(f"正在监听「打开小灶」或「进入生活助手」；{dialog_seconds}秒没收到识别文字或说「退出小灶」切回小爱。"
                           "音箱的麦克风仍由小爱控制。", flush=True)
                 await run_bridge(speaker, voice, mute=config.mute_xiaoai, codex=codex,
                                  wake_after_reply=wake_after_reply, owner_starter=owner_starter,
@@ -221,13 +221,16 @@ def main(argv=None):
                                  db=args.db, dialog_seconds=dialog_seconds, codex=codex, records=records,
                                  wake_after_reply=wake_after_reply, owner_starter=owner_starter, auto_shop=auto_shop,
                                  disabled_mcp=getattr(args, "disable_mcp", ())))
-            if private:
+            if args.command == "listen":
                 from .owner_launch import owner_lock
-                from .private_voice import VoiceRecords
                 with owner_lock(VOICE_HISTORY) as acquired:
                     if not acquired:
-                        raise SetupError("后台语音监听已运行；不会启第二份")
-                    run(VoiceRecords(VOICE_HISTORY))
+                        raise SetupError("本项目已有语音监听；请勿同时启动两种模式")
+                    if private:
+                        from .private_voice import VoiceRecords
+                        run(VoiceRecords(VOICE_HISTORY))
+                    else:
+                        run()
             else:
                 run()
         else:

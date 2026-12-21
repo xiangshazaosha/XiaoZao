@@ -48,9 +48,19 @@ def _request(did, ssecurity, nonce):
     return key, dict(encrypted, signature=signature, ssecurity=ssecurity, _nonce=_b64(nonce))
 
 
+def wake_outcome(result):
+    """True = accepted, False = explicit device rejection, None = unconfirmed."""
+    if not isinstance(result, dict) or type(result.get("code")) is not int or result["code"] != 0:
+        return None
+    action = result.get("result")
+    if isinstance(action, dict) and type(action.get("code")) is int:
+        return action["code"] == 0
+    return None
+
+
 async def request_lx06_wake(session, did, token):
     if not isinstance(token, dict) or not token.get("xiaomiio") or not did:
-        return False
+        return None
     ssecurity, service_token = token["xiaomiio"][:2]
     cookies = {"userId": str(token["userId"]), "PassportDeviceId": str(token["deviceId"]),
                "serviceToken": service_token, "yetAnotherServiceToken": service_token,
@@ -61,13 +71,10 @@ async def request_lx06_wake(session, did, token):
     async with session.post(_URL, data=form, cookies=cookies, headers=_HEADERS,
                             timeout=ClientTimeout(total=6), allow_redirects=False) as response:
         if response.status != 200:
-            return False
+            return None
         raw = await response.text()
         try:
             result = json.loads(_rc4(key, b64decode(raw, validate=True)))
         except ValueError:
             result = json.loads(raw)
-    if not isinstance(result, dict) or result.get("code") != 0:
-        return False
-    action = result.get("result")
-    return isinstance(action, dict) and action.get("code") == 0
+    return wake_outcome(result)

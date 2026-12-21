@@ -85,7 +85,7 @@ async def live(config_args, *, command, wait_seconds, db, dialog_seconds=None, c
                 if dialog_seconds is None:
                     print("正在监听「小爱同学，生活助手购物，……」；按 Ctrl+C 停止。", flush=True)
                 else:
-                    print(f"正在监听「打开小灶」或「进入生活助手」；{dialog_seconds}秒没收到识别文字或说「退出小灶」切回小爱。"
+                    print(f"正在监听「打开小造」或「进入生活助手」；{dialog_seconds}秒没收到识别文字或说「退出小造」切回小爱。"
                           "音箱的麦克风仍由小爱控制。", flush=True)
                 await run_bridge(speaker, voice, mute=config.mute_xiaoai, codex=codex,
                                  wake_after_reply=wake_after_reply, owner_starter=owner_starter,

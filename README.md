@@ -2,7 +2,7 @@
 
 # 小造 XiaoZao
 
-**想造就造出品 · 给本机 AI Agent 使用的生活助手** · [v0.2.1 更新说明](CHANGELOG.md)
+**想造就造出品 · 给本机 AI Agent 使用的生活助手** · [v0.2.2 更新说明](CHANGELOG.md)
 
 生活琐事，交给小造。
 
@@ -32,10 +32,12 @@
 2. 进入根目录，先读 AGENTS.md，确认下列文件能直接访问：
    .agents/skills/shopping-executor/SKILL.md 和 shopping/WORKFLOW.md。
    离线自检：python -m shopping plan examples/plan.fixture.json
-3. 检查 Kimi：python -m shopping.bridge_check --start --agent Codex
-   不是 Codex 时换成你的 Agent 名称。只按需启动已安装的本地服务。
-   缺组件时给我 Kimi 官方安装入口和「去连接」步骤，我授权后再复查。
-   不擅自安装浏览器扩展、升级或重启。
+3. 先读 shopping/WEBBRIDGE.md，按实际系统检查 Kimi，Codex 示例：
+   python -m shopping.bridge_check --start --agent Codex
+   只按需启动已安装的本地服务，按 state 处理。若确需我复制指令，
+   直接给我本系统对应的 Kimi 官网指令框链接，不要只给首页。
+   每次只说需要我做的一步。我回复后你接着复查，不重复安装。
+   不擅自添加浏览器扩展、升级、重启或改端口。
 4. 返回项目入口的完整路径、离线退出码和模拟差价、桥接状态及待办。
    把 README 的 Dot 规则按实际入口路径填好给我复制。
 本次只安装和检查，不访问商城、不登录、不购物、不开音箱。
@@ -69,24 +71,53 @@ python -m shopping plan examples/plan.fixture.json
 
 ## 安装 Kimi WebBridge
 
-**自动安装到哪一步？** [Kimi 浏览器扩展（原 Kimi WebBridge）](https://www.kimi.com/products/kimi-browser-extension)分两部分。浏览器扩展需要本人添加和授权；本地桥接服务可把官方安装指令交给 Agent 执行。小造负责自动检查和按需启动已安装的服务。只跑离线样例可以跳过本节。
+**装过但没连上？不要先重装。** Kimi WebBridge 现称「Kimi 浏览器扩展」。电脑上的连接程序、浏览器里的扩展、本机 Agent 的技能要分别检查。只做离线试算不用安装。
 
-1. **本人添加扩展。** 在平时登录商城的 Chrome 或 Edge 中打开 [Kimi 官网](https://www.kimi.com/products/kimi-browser-extension)，选择「安装浏览器扩展」，核对并确认权限。
-2. **用官方指令让 Agent 安装配置。** 打开 Kimi 扩展侧边栏 → 设置 → 本地 Agent 远程控制 → 去连接，把弹窗提供的安装配置指令复制给**同一台电脑的本机 Agent**，按官方提示确认。不是发给云端 Dot。已连接就跳过，不用重复安装。[Kimi 官方安装与连接说明](https://www.kimi.com/help/kimi-browser-extension/kimi-browser-extension-faq)
-3. **让 Agent 自动复查。** 在项目根目录运行下方命令。只想查看状态时去掉 `--start`；指定其他 Agent 时替换 `Codex`。不查看标签页、登录信息或订单。
+### 复制给本机 Agent 排查
+
+在本机 Agent 里打开 `小造生活助手`，把下面整段发给它。**Agent 必读：[逐步安装、故障处理与验收](shopping/WEBBRIDGE.md)**。
+
+```text
+请在这台电脑上帮我装好并检查 Kimi WebBridge。先读 AGENTS.md 和
+shopping/WEBBRIDGE.md。确认是浏览器所在的系统和账户，再检查项目路径、
+Python、本地服务、扩展、当前 Agent 技能和 curl。允许按需启动已安装的服务。
+先根据自检结果排查，能自己解决的不要让我做。不要从头重装。
+
+如果要我复制官方指令，直接发我当前系统对应的 Kimi 官网指令框链接，
+告诉我点哪个「复制代码」、粘贴到哪里。若缺扩展就发对应浏览器的商店直链。
+一次只让我做一件事，我回复后从这一步继续。不擅自升级、重启或改端口。
+最后复查并告诉我哪些通过、还差什么。不要访问商城、登录账号或购物。
+```
+
+### 本人需要操作时
+
+1. **缺电脑上的连接程序**：按本机系统点下表链接，点对应代码框右上角的「复制代码」，把整段粘贴回**本机 Agent 的同一对话**，按官方提示确认。不用自己在终端运行，也不要发给云端 Dot。
+
+   | 电脑系统 | Kimi 官方安装指令直达 | 若没自动定位 |
+   | --- | --- | --- |
+   | Windows | [定位到 Windows 的 PowerShell 指令](https://www.kimi.com/help/kimi-browser-extension/kimi-browser-extension-introduction#step-2--s57pvc:~:text=%E5%A6%82%E6%9E%9C%E4%BD%A0%E6%98%AF%20Windows%20%E7%94%A8%E6%88%B7) | Ctrl+F 搜「如果你是 Windows 用户」 |
+   | macOS | [定位到 macOS 的 Bash 指令](https://www.kimi.com/help/kimi-browser-extension/kimi-browser-extension-introduction#step-2--s57pvc:~:text=%E5%A6%82%E6%9E%9C%E4%BD%A0%E6%98%AF%20macOS%20%E7%94%A8%E6%88%B7) | ⌘F 搜「如果你是 macOS 用户」 |
+
+   两条链接都在官网 Step 2 的「方式二：搭配 Local Agent」。不要复制上方 Kimi Work 的内容或下方示例。已有扩展也能从「设置 → 本地 Agent 远程控制 → 去连接」取得配置指令。
+2. **缺浏览器扩展**：在平时登录商城的浏览器中选择 [Chrome 商店的 Kimi](https://chromewebstore.google.com/detail/kimi/fldmhceldgbpfpkbgopacenieobmligc) 或 [Edge 商店的 Kimi](https://microsoftedge.microsoft.com/addons/detail/kimi-webbridge/bnlffdbcfnanfbknnlaflhlhkocccckg)，核对权限后添加。已经有扩展就不用再装。
+3. **扩展已装但未连接**：打开 Kimi 侧边栏 → 设置 → 本地 Agent 远程控制 → 去连接。看到「已连接」就回本机 Agent 说「好了」，由它复查。若测试失败，告诉它错误提示，不要发送密码或验证码。
+
+### Agent 如何确认成功
+
+在项目根目录运行（macOS 用 `python3`，其他 Agent 用实际名称，例如 `--agent "Claude Code"`）：
 
 ```powershell
 python -m shopping.bridge_check --start --agent Codex
 ```
 
-返回 `state: ready` 表示服务、扩展和所指定的 Agent 技能已就绪，**不代表商城已登录**。`not_installed` 回到步骤 2；`extension_disconnected` 检查浏览器是否打开、扩展是否启用；`skill_unconfirmed` 检查配置指令是否发给了正确的 Agent。自检不会下载第三方程序或强制重启服务。
+只查看状态或做最后验收时去掉 `--start`。退出码为 `0`、`state` 为 `ready`，且 `running`、`extension_connected`、`skill_installed`、`curl_available` 都为 `true` 才算通过。**这不代表商城已登录。** 未通过时查[各状态对应的处理方法](shopping/WEBBRIDGE.md#2-看-json-的-state按结果跳转)，不把超时、缺技能或可选更新当成重装理由。
 
 查实时价格还需要能联网搜索的 Agent 和已登录相应商城的浏览器。可在项目里试问：「帮我比一下大疆 Action 6 全新标准套装，只查价，不领券、不加购。」遇到登录、验证码，由本人在官方页面处理。
 
 ## 连接 Dot
 
 1. **连接电脑。** 在存放项目的电脑打开 ChatGPT 桌面应用，进入 Dot 个人资料 → 电脑（Computers），找到这台电脑，选择「允许访问」，核对后再次确认。只连接可信电脑，使用期间保持电脑在线、桌面应用打开。[官方连接说明](https://help.openai.com/zh-hans-cn/articles/20001530-getting-started-with-your-dot)
-2. **保存全局规则。** 把本机 Agent 填好路径的规则发给 Dot，或复制下面第二段，将第一行换成安装时返回的实际路径。可在手机端侧边栏「自定义 → 行为」选择对应的 Dot，检查或手动保存项目路径和规则正文。不要覆盖已有的其他指令。
+2. **保存全局规则。** 把本机 Agent 填好路径的规则发给 Dot，或复制下面的购物规则，将第一行换成安装时返回的实际路径。可在手机端侧边栏「自定义 → 行为」选择对应的 Dot，检查或手动保存项目路径和规则正文。不要覆盖已有的其他指令。
 3. **从手机发起。** 先用下方自检，再提真实需求。让 Dot [在已连接的电脑上启动 Codex 任务](https://developers.openai.com/training/walkthroughs/dots/work-and-codex)，而不是在云端另开仓库。只保存提示词不等于授予电脑访问权限，也不会同步本机的商城登录状态。
 
 ### 复制给 Dot 的购物全局规则

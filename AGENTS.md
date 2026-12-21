@@ -2,7 +2,8 @@
 
 **Dot 与本机 Agent：** 小造 XiaoZao 是在用户电脑上由 Agent 执行的项目。将仓库内容直接放入 **`小造生活助手`**（想造就造的「造」），不另套仓库目录，不改文件名。按用户指定的完整路径打开该文件夹；根目录须直接包含本文件、`.agents/skills/shopping-executor/SKILL.md` 和 `shopping/WORKFLOW.md`。已确认指向本项目的目录链接也可用。Dot 另需用户授权连接电脑；路径不符或有多个候选时请用户核对，不在云端复制项目或自行扩大权限。
 
-- 安装与配置：先看 [README 本机安装](README.md#本机安装)。已有项目就复用，不覆盖已有文件；向用户返回实际入口路径，复制给 Dot 的规则也用同一路径。需检查浏览器桥接时，用 `python -m shopping.bridge_check --agent Codex`（按实际 Agent 替换）；仅在要求启动时加 `--start`。缺少服务或扩展时按 [Kimi 官方安装与连接步骤](README.md#安装-kimi-webbridge)引导本人确认。桥接就绪不代表商城已登录。
+- 安装与配置：先看 [README 本机安装](README.md#本机安装)。已有项目就复用，不覆盖已有文件；向用户返回实际入口路径，复制给 Dot 的规则也用同一路径。
+- **Kimi WebBridge 安装、重连和排障：先读 [Agent 执行指南](shopping/WEBBRIDGE.md)。** 在浏览器所在电脑用 `python -m shopping.bridge_check --agent Codex`（按实际 Agent 替换），获准启动时加 `--start`。按 `state` 处理，不让用户代做诊断。确需用户复制指令时，直接发对应系统的官方指令框链接（见 [Windows](https://www.kimi.com/help/kimi-browser-extension/kimi-browser-extension-introduction#step-2--s57pvc:~:text=%E5%A6%82%E6%9E%9C%E4%BD%A0%E6%98%AF%20Windows%20%E7%94%A8%E6%88%B7)、[macOS](https://www.kimi.com/help/kimi-browser-extension/kimi-browser-extension-introduction#step-2--s57pvc:~:text=%E5%A6%82%E6%9E%9C%E4%BD%A0%E6%98%AF%20macOS%20%E7%94%A8%E6%88%B7)，只发匹配的一条），说明复制位置、粘贴回本机 Agent 和页面查找词，禁止只给官网首页。若只缺浏览器扩展，发对应商店链接。每次只请求一个必要操作，用户完成后从该步复查。未通过验收不报成功，桥接就绪不代表商城已登录。
 - Dot 转来的真实商品任务：保留用户原话、规格、数量、预算和限制，按下表的商城执行入口在本目录复用现有文件与工具。已接单的执行会话直接执行，不再交回 Dot 或重复派单。Dot 默认只到订单预览，不提交、不付款。
 - 仅设置 Dot 规则、验证 Dot 本机连接或离线演示时，不操作浏览器、商城或音箱。自检时从项目根目录运行 `python -m shopping plan examples/plan.fixture.json`，回报实际目录、退出码、`data_source` 和 `timing.gap_fen`。若未运行或失败，不以文档中的示例结果冒充自检成功。连接与全局规则见 [README](README.md#连接-dot)。
 
